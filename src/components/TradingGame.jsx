@@ -12,6 +12,7 @@ export default function TradingGame() {
   const [price, setPrice] = useState(BTC_BASE)
   const [history, setHistory] = useState([BTC_BASE])
   const [balance, setBalance] = useState(10000)
+  const [sizeKey, setSizeKey] = useState(0)
   const [trade, setTrade] = useState(null)
   const [countdown, setCountdown] = useState(null)
   const [result, setResult] = useState(null)
@@ -36,6 +37,24 @@ export default function TradingGame() {
     }, 500)
     return () => clearInterval(intervalRef.current)
   }, [started, gameOver])
+
+  useEffect(() => {
+    if (!started) return
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect()
+      const dpr = window.devicePixelRatio || 1
+      canvas.width = rect.width * dpr
+      canvas.height = rect.height * dpr
+      setSizeKey(k => k + 1)
+    }
+
+    resize()
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [started])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -93,7 +112,7 @@ export default function TradingGame() {
     ctx.font = `${10 * dpr}px Inter, sans-serif`
     ctx.fillText(`$${min.toFixed(0)}`, 4, h - 4)
     ctx.fillText(`$${max.toFixed(0)}`, 4, 12)
-  }, [history])
+  }, [history, sizeKey])
 
   const openTrade = useCallback((direction) => {
     if (trade || gameOver || !started) return
@@ -139,6 +158,7 @@ export default function TradingGame() {
     setWins(0)
     setGameOver(false)
     setStarted(true)
+    setSizeKey(k => k + 1)
     priceRef.current = BTC_BASE
     histRef.current = [BTC_BASE]
   }
@@ -205,7 +225,7 @@ export default function TradingGame() {
                 <span className={`game-change ${isGreen ? 'green' : 'red'}`}>
                   {isGreen ? '▲' : '▼'} {Math.abs(pctChangeFromStart).toFixed(2)}%
                 </span>
-                <canvas ref={canvasRef} width={520 * (window.devicePixelRatio || 1)} height={160 * (window.devicePixelRatio || 1)} className="game-chart" />
+                <canvas ref={canvasRef} className="game-chart" />
               </div>
 
               {countdown !== null && (
@@ -323,7 +343,7 @@ export default function TradingGame() {
         .game-change.green { color: #22c55e; }
         .game-change.red { color: #ef4444; }
         .game-chart {
-          width: 100%; height: 80px; border-radius: 8px;
+          width: 100%; height: clamp(80px, 20vw, 130px); border-radius: 8px;
           background: rgba(0,0,0,0.25); margin-top: 8px;
         }
         .game-countdown {
@@ -373,10 +393,10 @@ export default function TradingGame() {
           .game-card {
             padding: 20px 14px;
             border-radius: 14px;
+            max-width: 100%;
           }
           .game-start h3 { font-size: 1.2rem; }
           .game-start p { font-size: 0.8rem; }
-          .game-chart { height: 60px; }
           .countdown-label { font-size: 0.7rem; }
           .result-title { font-size: 0.8rem; }
           .result-sub { font-size: 0.65rem; }
