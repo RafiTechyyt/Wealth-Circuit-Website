@@ -12,7 +12,6 @@ export default function TradingGame() {
   const [price, setPrice] = useState(BTC_BASE)
   const [history, setHistory] = useState([BTC_BASE])
   const [balance, setBalance] = useState(10000)
-  const [sizeKey, setSizeKey] = useState(0)
   const [trade, setTrade] = useState(null)
   const [countdown, setCountdown] = useState(null)
   const [result, setResult] = useState(null)
@@ -43,76 +42,75 @@ export default function TradingGame() {
     const canvas = canvasRef.current
     if (!canvas) return
 
-    const resize = () => {
+    const draw = () => {
       const rect = canvas.getBoundingClientRect()
       const dpr = window.devicePixelRatio || 1
       canvas.width = rect.width * dpr
       canvas.height = rect.height * dpr
-      setSizeKey(k => k + 1)
+      const w = rect.width
+      const h = rect.height
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+
+      ctx.clearRect(0, 0, w * dpr, h * dpr)
+
+      const data = histRef.current
+      if (data.length < 2) return
+
+      const min = Math.min(...data)
+      const max = Math.max(...data)
+      const range = max - min || 1
+      const pad = 16
+
+      ctx.scale(dpr, dpr)
+
+      ctx.fillStyle = 'rgba(212,168,83,0.03)'
+      ctx.beginPath()
+      data.forEach((val, i) => {
+        const x = (i / (data.length - 1)) * w
+        const y = h - ((val - min) / range) * (h - pad * 2) - pad
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
+      })
+      ctx.lineTo(w, h)
+      ctx.lineTo(0, h)
+      ctx.closePath()
+      ctx.fill()
+
+      ctx.beginPath()
+      ctx.strokeStyle = '#D4A853'
+      ctx.lineWidth = 2
+      ctx.shadowColor = '#D4A853'
+      ctx.shadowBlur = 8
+
+      data.forEach((val, i) => {
+        const x = (i / (data.length - 1)) * w
+        const y = h - ((val - min) / range) * (h - pad * 2) - pad
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
+      })
+      ctx.stroke()
+      ctx.shadowBlur = 0
+
+      const last = data[data.length - 1]
+      const ly = h - ((last - min) / range) * (h - pad * 2) - pad
+      ctx.beginPath()
+      ctx.arc(w - 1, ly, 5, 0, Math.PI * 2)
+      ctx.fillStyle = '#D4A853'
+      ctx.fill()
+      ctx.shadowBlur = 0
+
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'
+      ctx.font = '10px Inter, sans-serif'
+      ctx.fillText(`$${min.toFixed(0)}`, 4, h - 4)
+      ctx.fillText(`$${max.toFixed(0)}`, 4, 12)
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
     }
 
-    resize()
-    window.addEventListener('resize', resize)
-    return () => window.removeEventListener('resize', resize)
-  }, [started])
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    const dpr = window.devicePixelRatio || 1
-    const w = canvas.width / dpr
-    const h = canvas.height / dpr
-
-    ctx.clearRect(0, 0, w, h)
-
-    const data = histRef.current
-    if (data.length < 2) return
-
-    const min = Math.min(...data)
-    const max = Math.max(...data)
-    const range = max - min || 1
-    const pad = 16
-
-    ctx.fillStyle = 'rgba(212,168,83,0.03)'
-    ctx.beginPath()
-    data.forEach((val, i) => {
-      const x = (i / (data.length - 1)) * w
-      const y = h - ((val - min) / range) * (h - pad * 2) - pad
-      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
-    })
-    ctx.lineTo(w, h)
-    ctx.lineTo(0, h)
-    ctx.closePath()
-    ctx.fill()
-
-    ctx.beginPath()
-    ctx.strokeStyle = '#D4A853'
-    ctx.lineWidth = 2
-    ctx.shadowColor = '#D4A853'
-    ctx.shadowBlur = 8
-
-    data.forEach((val, i) => {
-      const x = (i / (data.length - 1)) * w
-      const y = h - ((val - min) / range) * (h - pad * 2) - pad
-      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
-    })
-    ctx.stroke()
-    ctx.shadowBlur = 0
-
-    const last = data[data.length - 1]
-    const ly = h - ((last - min) / range) * (h - pad * 2) - pad
-    ctx.beginPath()
-    ctx.arc(w - 1, ly, 5, 0, Math.PI * 2)
-    ctx.fillStyle = '#D4A853'
-    ctx.fill()
-    ctx.shadowBlur = 0
-
-    ctx.fillStyle = 'rgba(255,255,255,0.08)'
-    ctx.font = `${10 * dpr}px Inter, sans-serif`
-    ctx.fillText(`$${min.toFixed(0)}`, 4, h - 4)
-    ctx.fillText(`$${max.toFixed(0)}`, 4, 12)
-  }, [history, sizeKey])
+    draw()
+    const observer = new ResizeObserver(draw)
+    observer.observe(canvas)
+    return () => observer.disconnect()
+  }, [started, history])
 
   const openTrade = useCallback((direction) => {
     if (trade || gameOver || !started) return
@@ -158,7 +156,6 @@ export default function TradingGame() {
     setWins(0)
     setGameOver(false)
     setStarted(true)
-    setSizeKey(k => k + 1)
     priceRef.current = BTC_BASE
     histRef.current = [BTC_BASE]
   }
