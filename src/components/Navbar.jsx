@@ -153,22 +153,40 @@ export default function Navbar() {
             position: fixed;
             top: 0;
             right: -100%;
-            width: 280px;
-            height: 100vh;
+            width: min(280px, 80vw);
+            height: 100dvh;
             background: var(--bg-secondary);
             flex-direction: column;
             justify-content: center;
-            gap: 32px;
+            gap: 28px;
             transition: right 0.4s ease;
             border-left: 1px solid var(--border-gold);
+            padding: 80px 24px 24px;
+            overflow-y: auto;
           }
 
           .navbar-links.open {
             right: 0;
           }
 
+          .navbar-links a {
+            font-size: 1rem;
+            text-align: center;
+          }
+
+          .nav-cta {
+            text-align: center;
+          }
+
           .mobile-toggle {
             display: flex;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .navbar-links {
+            width: 100vw;
+            border-left: none;
           }
         }
       `}</style>

@@ -153,6 +153,7 @@ export default function Hero() {
           min-height: 100vh;
           display: flex;
           align-items: center;
+          text-align: center;
           position: relative;
           overflow: hidden;
           padding-top: var(--nav-height);
