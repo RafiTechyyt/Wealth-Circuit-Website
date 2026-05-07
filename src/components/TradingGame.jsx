@@ -312,7 +312,7 @@ export default function TradingGame() {
           max-width: 520px; margin: 0 auto;
           background: rgba(26,26,26,0.6); backdrop-filter: blur(12px);
           border: 1px solid var(--glass-border); border-radius: 20px;
-          padding: clamp(24px, 4vw, 40px); text-align: center;
+          padding: clamp(20px, 4vw, 40px); text-align: center;
         }
         .game-start { display: flex; flex-direction: column; align-items: center; gap: 16px; }
         .game-icon { font-size: 3rem; }
@@ -343,8 +343,8 @@ export default function TradingGame() {
         .game-change.green { color: #22c55e; }
         .game-change.red { color: #ef4444; }
         .game-chart {
-          width: 100%; height: clamp(80px, 20vw, 130px); border-radius: 8px;
-          background: rgba(0,0,0,0.25); margin-top: 8px;
+          width: 100%; height: 160px; border-radius: 8px;
+          background: rgba(0,0,0,0.25); margin-top: 12px;
         }
         .game-countdown {
           display: flex; align-items: center; justify-content: center; gap: 16px;
@@ -391,9 +391,12 @@ export default function TradingGame() {
         }
         @media (max-width: 600px) {
           .game-card {
-            padding: 20px 14px;
+            padding: 16px 12px;
             border-radius: 14px;
             max-width: 100%;
+          }
+          .game-chart {
+            height: 180px;
           }
           .game-start h3 { font-size: 1.2rem; }
           .game-start p { font-size: 0.8rem; }
@@ -402,6 +405,12 @@ export default function TradingGame() {
           .result-sub { font-size: 0.65rem; }
         }
         @media (max-width: 480px) {
+          .game-card {
+            padding: 14px 10px;
+          }
+          .game-chart {
+            height: 200px;
+          }
           .game-price { font-size: 1.4rem; }
           .game-stats-bar {
             grid-template-columns: repeat(2, 1fr);
